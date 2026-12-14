@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PsikoLens Klien</title>
+<meta name="claude:search" content="PsikoLens Klien by Icyrus: kuesioner refleksi diri untuk klien sebelum sesi dengan psikolog. Klien menyetujui informed consent, mengisi pertanyaan bertahap, lalu mengirim kode jawaban terenkripsi yang hanya bisa dibuka psikolognya. Mirip formulir intake atau asesmen awal konseling.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ff4a1c">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600;700&family=Sofia+Sans+Condensed:wght@800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#120d0b);--ink:light-dark(#111,#f3ece8);--mut:light-dark(#5d5d5d,#b4a9a3);--line:light-dark(#dcdcdc,#3a2f2a);--acc:#ff4a1c;--accInk:light-dark(#c2310c,#ff7a55);--soft:light-dark(#fff1ec,#2a1610);--card:light-dark(#f6f6f6,#1c1512)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Sofia Sans Condensed","Arial Narrow","Roboto Condensed","sans-serif-condensed",sans-serif;font-weight:800;line-height:1.05;margin:0}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer}:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--acc);color:#fff;padding:16px}
+.hw{max-width:760px;margin:0 auto}
+header h1{font-size:30px}header h1 span{font:600 14px/1 "Instrument Sans",system-ui,sans-serif;opacity:.9;margin-inline-start:4px}
+#forwho{font-size:14px;opacity:.95;margin-top:4px}
+.prog{height:6px;background:rgba(0,0,0,.2);border-radius:3px;margin-top:12px;overflow:hidden}
+.prog i{display:block;height:100%;background:#fff;width:0;transition:width .3s}
+#steplabel{font-size:13px;margin-top:6px;opacity:.9}
+</style>
+<header><div class="hw">
+ <h1>PsikoLens <span>Klien · by Icyrus</span></h1>
+ <div id="forwho"></div>
+ <div class="prog" aria-hidden="true"><i id="progbar"></i></div>
+ <div id="steplabel"></div>
+</div></header>
+
+<style>
+main{max-width:760px;margin:0 auto;padding:22px 16px 110px}
+h2{font-size:38px;margin:4px 0 6px}
+.lead{color:var(--mut);margin:0 0 18px}
+.q{padding:16px 0;border-top:1.5px solid var(--line)}
+.q label.t{display:block;font-weight:600;margin-bottom:8px}
+.q .core{color:var(--accInk);font-size:13px;font-weight:700;margin-inline-start:6px}
+textarea,input[type=text]{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:12px;background:var(--bg);min-height:48px}
+textarea{min-height:110px;resize:vertical}
+textarea:focus,input:focus{border-color:var(--acc);outline:none}
+.opts{display:grid;gap:8px}
+.opt{display:flex;gap:10px;align-items:center;border:1.5px solid var(--line);border-radius:10px;padding:12px;min-height:48px;cursor:pointer}
+.opt input{width:22px;height:22px;accent-color:var(--acc);margin:0;flex:none}
+.opt:has(input:checked){border-color:var(--acc);background:var(--soft)}
+.scale{display:flex;flex-wrap:wrap;gap:6px}
+.scale button{width:44px;height:44px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);font-weight:600}
+.scale button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.ends{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);margin-top:4px}
+.skip{font-size:14px;color:var(--mut);margin-top:6px;display:inline-flex;gap:6px;align-items:center}
+.box{background:var(--soft);border-radius:12px;padding:14px 16px;margin:14px 0}
+.box p{margin:6px 0}
+.box.alert{background:var(--acc);color:#fff}
+.box.alert a{color:#fff}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:26px;flex-wrap:wrap}
+.btn{min-height:48px;border:2px solid var(--ink);background:var(--bg);border-radius:10px;padding:10px 18px;font-weight:600}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.check{display:flex;gap:10px;align-items:flex-start;margin:10px 0}
+.check input{width:24px;height:24px;accent-color:var(--acc);margin-top:2px;flex:none}
+.rv{border-top:1.5px solid var(--line);padding:10px 0}
+.rv b{display:block;font-size:14px;color:var(--mut);font-weight:600}
+.rv p{margin:2px 0 0;white-space:pre-wrap}
+.code{width:100%;min-height:120px;font:13px/1.4 ui-monospace,Menlo,monospace;word-break:break-all}
+.ok{color:var(--accInk);font-weight:600;margin-inline-start:8px}
+#mic{position:fixed;right:16px;bottom:16px;width:60px;height:60px;border-radius:50%;border:0;background:var(--acc);color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.25);display:grid;place-items:center;z-index:20}
+#mic[hidden]{display:none}#mic svg{width:28px;height:28px}#mic.on{background:#111}
+#toast{position:fixed;left:16px;right:92px;bottom:22px;max-width:520px;background:var(--ink);color:var(--bg);border-radius:10px;padding:10px 14px;font-size:14px;z-index:20;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.show{opacity:1}
+#crisis{position:fixed;inset:0;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:16px;z-index:30}
+#crisis[hidden]{display:none}
+#crisis .card{background:var(--bg);border-radius:14px;max-width:520px;padding:22px;border-top:6px solid var(--acc)}
+#crisis h3{font-size:28px;margin-bottom:8px}
+.tel{display:block;font-size:22px;font-weight:700;color:var(--accInk);margin:8px 0}
+footer{max-width:760px;margin:0 auto;padding:0 16px 40px;color:var(--mut);font-size:14px}
+</style>
+<main id="app"><h2>Memuat…</h2></main>
+<button id="mic" hidden aria-label="Dikte suara" title="Dikte suara"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V22h2v-3.1A7 7 0 0 0 19 12h-2Z"/></svg></button>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="crisis" hidden role="dialog" aria-modal="true" aria-labelledby="crisisT"><div class="card">
+ <h3 id="crisisT">Terima kasih sudah jujur</h3>
+ <p>Anda tidak harus menghadapi ini sendirian. Jawaban di sini <b>tidak dibaca seketika</b>. Jika Anda merasa tidak aman sekarang, hubungi:</p>
+ <span class="tel">Healing119: 119 ekstensi 8</span>
+ <p style="margin:0">Layanan dukungan kesehatan jiwa Kemenkes, 24 jam. Telepon 119, lalu tekan 8.</p>
+ <span class="tel">Darurat medis: 119</span>
+ <p>Anda juga bisa menghubungi orang terdekat yang Anda percaya sekarang juga.</p>
+ <div class="nav"><button class="btn pri" id="crisisok">Saya mengerti, lanjutkan</button></div>
+</div></div>
+<footer><p>Kuesioner ini bukan alat diagnosis dan bukan layanan darurat. Dalam keadaan darurat hubungi 119, atau Healing119 di 119 ekstensi 8.</p></footer>
+
+<script>
+{
+/* ================= PERTANYAAN ================= */
+const SECTIONS=[
+ {id:"A",t:"Tentang Anda",q:[
+  ["A1","Usia, pekerjaan atau studi saat ini. Jenis kelamin (opsional).","text"],
+  ["A2","Dengan siapa Anda tinggal sekarang?","text"],
+  ["A3","Siapa saja orang terdekat dalam hidup Anda saat ini?","text"],
+  ["A4","Bagaimana tidur, makan, dan kesehatan fisik Anda belakangan ini? Adakah obat yang sedang rutin Anda konsumsi? (opsional)","text"]]},
+ {id:"B",t:"Hal yang ingin dibahas",q:[
+  ["B1","Dengan kata-kata Anda sendiri, apa yang membuat Anda mencari bantuan sekarang?","text",1],
+  ["B2","Sejak kapan hal ini terjadi? Adakah peristiwa yang terjadi sekitar waktu itu?","text",1],
+  ["B3","Seberapa mengganggu hal ini bagi kehidupan sehari-hari Anda?","scale",1,["Tidak mengganggu","Sangat mengganggu"]],
+  ["B4","Bagian hidup mana yang paling terdampak?","multi",0,["Pekerjaan/studi","Hubungan pertemanan/pasangan","Keluarga","Kesehatan","Keuangan","Lainnya"]],
+  ["B5","Apa yang sudah Anda coba untuk mengatasinya, dan bagaimana hasilnya?","text"],
+  ["B6","Pernahkah Anda mendapat bantuan psikolog atau psikiater sebelumnya? Bagaimana pengalamannya?","text"]]},
+ {id:"C",t:"Keselamatan Anda",intro:"Kami menanyakan ini kepada semua orang yang mengisi, supaya kami bisa memastikan Anda mendapat dukungan yang tepat.",q:[
+  ["C1","Dalam dua minggu terakhir, pernahkah Anda berpikir lebih baik Anda tidak ada, atau berpikir untuk mengakhiri hidup?","choice",1,["Tidak","Ya","Tidak ingin menjawab"]],
+  ["C2","Jika ya: apakah pikiran itu ada saat ini?","choice",0,["Tidak ada sekarang","Ada, tanpa rencana","Ada, dan saya punya rencana"],"C1=Ya"],
+  ["C3","Dalam dua minggu terakhir, pernahkah Anda sengaja menyakiti diri sendiri?","choice",1,["Tidak","Ya","Tidak ingin menjawab"]],
+  ["C4","Apakah ada pikiran untuk menyakiti orang lain?","choice",0,["Tidak","Ya","Tidak ingin menjawab"]],
+  ["C5","Apakah Anda merasa aman di tempat tinggal dan dalam hubungan Anda saat ini?","choice",0,["Ya","Tidak","Tidak yakin"]]]},
+ {id:"D",t:"Situasi dan kebiasaan",q:[
+  ["D1","Ceritakan satu kejadian terbaru ketika masalah ini muncul: di mana, kapan, dengan siapa, dan apa yang terjadi tepat sebelumnya?","text",1],
+  ["D2","Apa yang Anda lakukan saat itu?","text",1],
+  ["D3","Apa yang terjadi sesudahnya, sesaat setelahnya dan beberapa hari kemudian? Apakah ada yang terasa lebih ringan atau lebih berat?","text"],
+  ["D4","Seberapa sering ini terjadi dalam seminggu terakhir, dan berapa lama biasanya?","text"],
+  ["D5","Adakah situasi, tempat, atau orang yang Anda hindari karena hal ini?","text"],
+  ["D6","Adakah situasi ketika masalah ini tidak muncul atau terasa lebih ringan?","text"],
+  ["D7","Adakah orang di sekitar Anda, dulu atau sekarang, yang punya pola serupa?","text"]]},
+ {id:"E",t:"Pikiran yang muncul",q:[
+  ["E1","Pada kejadian yang Anda ceritakan tadi, kalimat apa yang terlintas di kepala Anda? Tulis persis seperti suara di kepala Anda.","text",1],
+  ["E2","Perasaan apa yang muncul saat itu?","text"],
+  ["E2s","Seberapa kuat perasaan itu?","scale",0,["Sangat lemah","Sangat kuat"]],
+  ["E3","Seandainya pikiran tadi benar, apa artinya tentang diri Anda?","text"],
+  ["E4","Lengkapi kalimat berikut: \"Saya adalah orang yang …\", \"Orang lain umumnya …\", \"Masa depan saya …\"","text"],
+  ["E5","Aturan apa yang Anda pegang untuk diri sendiri? Lengkapi: \"Saya harus …\" dan \"Kalau saya …, maka …\"","text"],
+  ["E6","Ketika hal buruk terjadi, biasanya Anda menjelaskannya sebagai karena apa?","text"]]},
+ {id:"F",t:"Diri dan hal yang bermakna",q:[
+  ["F1","Menurut Anda sendiri, seperti apa diri Anda yang sebenarnya?","text"],
+  ["F2","Seperti apa diri yang menurut Anda \"seharusnya\"?","text"],
+  ["F2s","Seberapa jauh jaraknya dari diri Anda sekarang?","scale",0,["Sama persis","Sangat jauh"]],
+  ["F3","Kapan Anda merasa dihargai atau diterima oleh orang-orang penting dalam hidup Anda? Apakah terasa ada syaratnya?","text"],
+  ["F4","Apa yang paling penting dan bermakna dalam hidup Anda?","text"],
+  ["F4s","Seberapa sesuai hidup Anda sekarang dengan hal itu?","scale",0,["Tidak sesuai","Sangat sesuai"]],
+  ["F5","Kapan terakhir kali Anda merasa benar-benar menjadi diri sendiri? Apa yang sedang Anda lakukan?","text"],
+  ["F6","Mana yang terasa kurang belakangan ini?","multi",0,["Tidur dan makan yang cukup","Rasa aman","Kedekatan dengan orang lain","Penghargaan","Kesempatan berkembang"]]]},
+ {id:"G",t:"Riwayat dan hubungan",intro:"Tulis sejauh yang Anda rasa nyaman. Bagian ini bisa juga dibahas langsung di sesi.",q:[
+  ["G1","Ceritakan singkat masa kecil Anda: siapa yang mengasuh, dan seperti apa suasana di rumah?","text"],
+  ["G2","Gambarkan hubungan Anda dengan setiap orang tua atau pengasuh, dulu dan sekarang, masing-masing dengan tiga kata.","text"],
+  ["G3","Waktu kecil, ketika Anda sedih atau kesulitan, apa yang biasanya terjadi?","text"],
+  ["G4","Adakah peristiwa besar dalam hidup Anda, seperti kehilangan, perpisahan, pindah tempat, atau kejadian yang menakutkan? Cukup sebutkan, tidak perlu rinci.","text"],
+  ["G5","Apakah Anda melihat pola yang berulang dalam hubungan Anda, misalnya pertemanan, pasangan, atau pekerjaan?","text"],
+  ["G6","Bagaimana biasanya Anda bereaksi ketika dikritik, atau ketika marah?","text"],
+  ["G7","Adakah mimpi atau kenangan yang sering muncul dan terasa penting bagi Anda? (opsional)","text"]]},
+ {id:"H",t:"Kekuatan dan dukungan",q:[
+  ["H1","Apa kekuatan atau kemampuan Anda, menurut Anda sendiri dan menurut orang terdekat?","text"],
+  ["H2","Siapa yang bisa Anda hubungi ketika sedang kesulitan?","text"],
+  ["H3","Kegiatan apa yang membuat Anda merasa lebih baik atau lebih tenang?","text"],
+  ["H4","Pernahkah Anda melewati masa sulit sebelumnya? Apa yang membantu saat itu?","text"]]},
+ {id:"I",t:"Harapan",q:[
+  ["I1","Jika sesi dengan psikolog berhasil, apa yang akan berbeda dalam hidup Anda?","text",1],
+  ["I2","Adakah hal penting yang ingin psikolog ketahui tapi belum tertanya di sini?","text",1],
+  ["I3","Adakah preferensi untuk sesi, misalnya waktu, bentuk sesi, atau hal yang belum siap Anda bahas?","text"]]}];
+const SKIP="Belum ingin menjawab";
+
+/* ================= UTIL & STATE ================= */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const IN_CLAUDE=!!(window.claude&&window.claude.use);
+const LS="psikolens-klien.draft";
+let S={step:0,adult:false,agree:false,a:{},started:Date.now()};
+try{const r=JSON.parse(localStorage.getItem(LS)||"null");if(r&&r.a)S=Object.assign(S,r)}catch(e){}
+const save=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
+let toastT=null;function toast(t,keep){const el=$("#toast");el.textContent=t;el.classList.add("show");clearTimeout(toastT);if(!keep)toastT=setTimeout(()=>el.classList.remove("show"),3200)}
+
+/* link undangan: #k=<kunci publik>&n=<nama psikolog> */
+const H=new URLSearchParams(location.hash.slice(1));
+const PUB=H.get("k")||"";
+const PNAME=(H.get("n")||"").slice(0,80);
+$("#forwho").textContent=PNAME?"Untuk sesi dengan "+PNAME:"";
+
+/* ================= RENDER ================= */
+const TOTAL=SECTIONS.length+2;
+function progress(){const p=Math.min(S.step,TOTAL-1)/(TOTAL-1)*100;$("#progbar").style.width=p+"%";
+ $("#steplabel").textContent=S.step===0?"Persetujuan":S.step<=SECTIONS.length?`Bagian ${S.step} dari ${SECTIONS.length}`:S.step===SECTIONS.length+1?"Tinjau dan kirim":"Selesai"}
+function qHTML(q){const[code,text,type,core,opts,cond]=q;const v=S.a[code];
+ if(cond){const[k,val]=cond.split("=");if(S.a[k]!==val)return""}
+ let inp="";
+ if(type==="text")inp=`<textarea data-a="${code}" id="i-${code}" placeholder="Boleh dikosongkan">${esc(v||"")}</textarea>`;
+ if(type==="scale")inp=`<div class="scale" role="group" aria-label="${esc(text)}">${[...Array(11).keys()].map(n=>`<button type="button" data-scale="${code}" data-v="${n}" aria-pressed="${String(v)===String(n)}">${n}</button>`).join("")}</div><div class="ends"><span>0 = ${opts[0]}</span><span>10 = ${opts[1]}</span></div>`;
+ if(type==="choice")inp=`<div class="opts">${opts.map(o=>`<label class="opt"><input type="radio" name="r-${code}" data-choice="${code}" value="${esc(o)}"${v===o?" checked":""}>${esc(o)}</label>`).join("")}</div>`;
+ if(type==="multi"){const sel=Array.isArray(v)?v:[];inp=`<div class="opts">${opts.map(o=>`<label class="opt"><input type="checkbox" data-multi="${code}" value="${esc(o)}"${sel.includes(o)?" checked":""}>${esc(o)}</label>`).join("")}</div>`}
+ const skip=type==="scale"?`<label class="skip"><input type="checkbox" data-skip="${code}"${v===SKIP?" checked":""}> ${SKIP}</label>`:"";
+ return`<div class="q" id="q-${code}"><label class="t" for="i-${code}">${esc(text)}${core?'<span class="core">penting</span>':""}</label>${inp}${skip}</div>`}
+function vConsent(){return`<h2>Sebelum mulai</h2>
+<p class="lead">Kuesioner ini membantu ${PNAME?esc(PNAME):"psikolog Anda"} memahami situasi Anda sebelum sesi. Tidak ada jawaban benar atau salah, dan hasilnya <b>bukan diagnosis</b>.</p>
+<div class="box"><p><b>Siapa yang membaca:</b> hanya ${PNAME?esc(PNAME):"psikolog yang memberi Anda link ini"}. Jawaban dienkripsi di perangkat Anda sehingga hanya bisa dibuka oleh psikolog tersebut.</p>
+<p><b>Penyimpanan:</b> jawaban tersimpan di perangkat ini sampai Anda mengirimkannya. Setelah mengirim, Anda bisa menghapusnya dari perangkat ini.</p>
+<p><b>Kerahasiaan dan batasnya:</b> jawaban dirahasiakan, kecuali jika ada risiko serius bagi keselamatan Anda atau orang lain. Dalam keadaan itu psikolog dapat mengambil langkah untuk melindungi keselamatan.</p>
+<p><b>Sukarela:</b> Anda boleh melewati pertanyaan atau berhenti kapan saja.</p>
+<p><b>Bukan layanan darurat:</b> jawaban tidak dibaca seketika. Jika Anda sedang dalam bahaya atau berpikir untuk mengakhiri hidup, hubungi Healing119 di <b>119 ekstensi 8</b> (24 jam) atau layanan darurat <b>119</b>.</p></div>
+${PUB?"":`<div class="box alert"><p><b>Link belum lengkap.</b> Anda bisa membaca dan mencoba kuesioner, tetapi tidak bisa mengirimkannya. Minta link lengkap dari psikolog Anda.</p></div>`}
+<label class="check"><input type="checkbox" id="adult"${S.adult?" checked":""}> <span>Saya berusia 18 tahun ke atas.</span></label>
+<label class="check"><input type="checkbox" id="agree"${S.agree?" checked":""}> <span>Saya telah membaca keterangan di atas dan setuju mengisi kuesioner ini.</span></label>
+<p class="lead" style="margin-top:14px">Perkiraan waktu: 25–40 menit. Jawaban tersimpan otomatis, jadi Anda bisa melanjutkan nanti.</p>
+<div class="nav"><span></span><button class="btn pri" id="start"${S.adult&&S.agree?"":" disabled"}>Mulai</button></div>`}
+function vSection(i){const s=SECTIONS[i];return`<h2>${s.id}. ${s.t}</h2>${s.intro?`<p class="lead">${esc(s.intro)}</p>`:`<p class="lead">Jawab sesuai yang Anda rasakan. Pertanyaan bertanda "penting" sebaiknya diisi; yang lain boleh dikosongkan.</p>`}
+${s.q.map(qHTML).join("")}
+<div class="nav"><button class="btn" data-go="${S.step-1}">Kembali</button><button class="btn pri" data-go="${S.step+1}">${i===SECTIONS.length-1?"Tinjau jawaban":"Lanjut"}</button></div>`}
+const ansText=v=>Array.isArray(v)?v.join(", "):v==null?"":String(v);
+function vReview(){const filled=SECTIONS.flatMap(s=>s.q).filter(q=>ansText(S.a[q[0]]).trim()).length;
+ return`<h2>Tinjau dan kirim</h2><p class="lead">Anda menjawab ${filled} pertanyaan. Periksa sekali lagi; ketuk "Ubah" untuk memperbaiki.</p>
+${SECTIONS.map((s,i)=>`<h3 style="font-size:24px;margin:20px 0 4px">${s.id}. ${s.t} <button class="btn" style="min-height:40px;padding:4px 12px;font-size:14px;font-family:inherit" data-go="${i+1}">Ubah</button></h3>${s.q.filter(q=>ansText(S.a[q[0]]).trim()).map(q=>`<div class="rv"><b>${esc(q[1])}</b><p>${esc(ansText(S.a[q[0]]))}</p></div>`).join("")||'<p class="lead">Tidak diisi.</p>'}`).join("")}
+<div class="box"><p>Setelah Anda menekan <b>Kirim</b>, jawaban dikunci menjadi kode terenkripsi. Kirim kode itu ke psikolog Anda lewat WhatsApp atau email.</p></div>
+<div class="nav"><button class="btn" data-go="${SECTIONS.length}">Kembali</button><button class="btn pri" id="send"${PUB?"":" disabled"}>Kirim</button></div>
+${PUB?"":'<p class="lead">Pengiriman dinonaktifkan karena link belum lengkap.</p>'}`}
+function vDone(){return`<h2>Satu langkah lagi</h2><p class="lead">Kirim kode di bawah ini ke ${PNAME?esc(PNAME):"psikolog Anda"}. Kode ini hanya bisa dibuka oleh psikolog Anda.</p>
+<div class="nav" style="justify-content:flex-start;margin-top:0">${navigator.share&&!IN_CLAUDE?'<button class="btn pri" id="share">Bagikan (WhatsApp, email, dll.)</button>':""}<button class="btn${navigator.share&&!IN_CLAUDE?"":" pri"}" id="copy">Salin kode</button>${IN_CLAUDE?"":'<button class="btn" id="dl">Unduh sebagai file</button>'}</div><span class="ok" id="okcode"></span>
+<textarea class="code" id="code" readonly aria-label="Kode jawaban terenkripsi">${esc(S.code||"")}</textarea>
+<div class="box"><p><b>Sudah terkirim?</b> Hapus jawaban dari perangkat ini, terutama jika perangkat dipakai bersama orang lain.</p><button class="btn" id="wipe">Hapus jawaban dari perangkat ini</button></div>
+<p class="lead">Jika Anda merasa tidak aman sebelum sesi, hubungi Healing119 di 119 ekstensi 8 (24 jam).</p>`}
+function render(){progress();const n=SECTIONS.length;
+ $("#app").innerHTML=S.step===0?vConsent():S.step<=n?vSection(S.step-1):S.step===n+1?vReview():vDone();scrollTo(0,0);lastField=null;$("#mic").hidden=!(SR&&!IN_CLAUDE&&S.step>=1&&S.step<=n)}
+
+/* ================= PROTOKOL KEAMANAN ================= */
+function riskLevel(){const a=S.a;if(a.C2==="Ada, dan saya punya rencana"||a.C4==="Ya")return 2;if(a.C1==="Ya"||a.C3==="Ya")return 1;return 0}
+let shown=0;function checkRisk(){const r=riskLevel();if(r>shown){shown=r;$("#crisis").hidden=false;$("#crisisok").focus()}}
+$("#crisisok").addEventListener("click",()=>{$("#crisis").hidden=true});
+
+/* ================= ENKRIPSI ================= */
+const b64=u8=>{let s="";for(let i=0;i<u8.length;i+=32768)s+=String.fromCharCode.apply(null,u8.subarray(i,i+32768));return btoa(s)};
+const unb64=s=>Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0));
+async function encrypt(obj){const pub=await crypto.subtle.importKey("spki",unb64(PUB),{name:"RSA-OAEP",hash:"SHA-256"},false,["encrypt"]);
+ const aes=await crypto.subtle.generateKey({name:"AES-GCM",length:256},true,["encrypt"]);const iv=crypto.getRandomValues(new Uint8Array(12));
+ const ct=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv},aes,new TextEncoder().encode(JSON.stringify(obj))));
+ const ek=new Uint8Array(await crypto.subtle.encrypt({name:"RSA-OAEP"},pub,new Uint8Array(await crypto.subtle.exportKey("raw",aes))));
+ return"PSIKOLENS-KLIEN-1."+b64(new TextEncoder().encode(JSON.stringify({ek:b64(ek),iv:b64(iv),ct:b64(ct)})))}
+function payload(){const qs=SECTIONS.flatMap(s=>s.q);const answers={};qs.forEach(q=>{const t=ansText(S.a[q[0]]);if(t.trim())answers[q[0]]=t});
+ return{app:"psikolens-klien",v:1,submitted:new Date().toISOString(),consent:{adult:S.adult,agree:S.agree},risk:riskLevel(),labels:Object.fromEntries(qs.map(q=>[q[0],q[1]])),answers}}
+
+/* ================= EVENT ================= */
+document.addEventListener("input",e=>{const t=e.target;if(t.dataset.a){S.a[t.dataset.a]=t.value;save()}});
+document.addEventListener("change",e=>{const t=e.target;
+ if(t.id==="adult"||t.id==="agree"){S[t.id]=t.checked;save();$("#start").disabled=!(S.adult&&S.agree);return}
+ if(t.dataset.choice){S.a[t.dataset.choice]=t.value;if(t.dataset.choice==="C1"&&t.value!=="Ya")delete S.a.C2;save();if(t.dataset.choice==="C1"){const y=scrollY;render();scrollTo(0,y)}checkRisk();return}
+ if(t.dataset.multi){const k=t.dataset.multi;const cur=Array.isArray(S.a[k])?S.a[k]:[];S.a[k]=t.checked?[...cur,t.value]:cur.filter(x=>x!==t.value);save();return}
+ if(t.dataset.skip){const k=t.dataset.skip;S.a[k]=t.checked?SKIP:"";save();document.querySelectorAll(`[data-scale="${k}"]`).forEach(b=>b.setAttribute("aria-pressed","false"));return}});
+document.addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;
+ if(b.dataset.go!=null){S.step=+b.dataset.go;save();render();return}
+ if(b.dataset.scale){const k=b.dataset.scale;S.a[k]=b.dataset.v;save();document.querySelectorAll(`[data-scale="${k}"]`).forEach(x=>x.setAttribute("aria-pressed",String(x===b)));const sk=document.querySelector(`[data-skip="${k}"]`);if(sk)sk.checked=false;return}
+ if(b.id==="start"){if(!(S.adult&&S.agree))return;S.step=1;save();render();return}
+ if(b.id==="send"){if(!PUB)return;b.disabled=true;b.textContent="Mengunci jawaban…";try{S.code=await encrypt(payload());S.step=SECTIONS.length+2;save();render()}catch(err){b.disabled=false;b.textContent="Kirim";toast("Gagal mengunci jawaban. Periksa link dari psikolog Anda.")}return}
+ if(b.id==="copy"){const ok=$("#okcode");try{await navigator.clipboard.writeText(S.code);ok.textContent="Kode tersalin. Tempel di WhatsApp atau email."}catch(err){const c=$("#code");c.focus();c.select();ok.textContent="Kode sudah diblok; tekan lama lalu Salin."}return}
+ if(b.id==="share"){try{await navigator.share({title:"Jawaban PsikoLens Klien",text:S.code})}catch(err){}return}
+ if(b.id==="dl"){const url=URL.createObjectURL(new Blob([S.code],{type:"text/plain"}));const a=document.createElement("a");a.href=url;a.download="jawaban-psikolens-klien.txt";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);return}
+ if(b.id==="wipe"){if(!b.classList.contains("pri")){b.classList.add("pri");b.textContent="Yakin? Ketuk lagi untuk menghapus";return}
+  try{localStorage.removeItem(LS)}catch(err){}S={step:0,adult:false,agree:false,a:{},started:Date.now()};shown=0;render();toast("Jawaban sudah dihapus dari perangkat ini.");return}});
+
+/* ================= DIKTE (browser) ================= */
+let lastField=null,lastPos=null,listening=false,rec=null;
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+document.addEventListener("focusin",e=>{if(e.target.dataset&&e.target.dataset.a){lastField=e.target.dataset.a;lastPos=null}});
+document.addEventListener("focusout",e=>{if(e.target.dataset&&e.target.dataset.a){lastField=e.target.dataset.a;lastPos=e.target.selectionEnd}});
+function insert(text){text=(text||"").trim();if(!text)return;if(!lastField){toast("Ketuk kolom jawaban dulu, lalu ketuk mic.");return}
+ const k=lastField,v=S.a[k]||"",pos=lastPos==null?v.length:Math.min(lastPos,v.length),bf=v.slice(0,pos),af=v.slice(pos),sep=bf&&!/\s$/.test(bf)?" ":"";
+ S.a[k]=bf+sep+text+(af&&!/^\s/.test(af)?" ":"")+af;lastPos=pos+sep.length+text.length;save();const el=document.querySelector(`[data-a="${k}"]`);if(el)el.value=S.a[k]}
+$("#mic").addEventListener("mousedown",e=>e.preventDefault());
+$("#mic").addEventListener("click",()=>{if(listening&&rec){rec.stop();return}if(!lastField){toast("Ketuk kolom jawaban dulu, lalu ketuk mic.");return}
+ rec=new SR();rec.lang="id-ID";rec.continuous=true;rec.interimResults=true;
+ rec.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal)insert(r[0].transcript);else toast(r[0].transcript,true)}};
+ rec.onerror=e=>toast(e.error==="not-allowed"?"Izin mikrofon ditolak.":"Dikte tidak tersedia. Gunakan ikon mic di keyboard.");
+ rec.onend=()=>{listening=false;$("#mic").classList.remove("on");$("#toast").classList.remove("show")};
+ try{rec.start();listening=true;$("#mic").classList.add("on");toast("Mendengarkan… ketuk mic lagi untuk berhenti",true)}catch(err){toast("Dikte belum bisa dimulai.")}});
+
+render();
+}
+</script>
+</body>
+</html>
