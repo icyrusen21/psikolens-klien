@@ -177,6 +177,8 @@ let toastT=null;function toast(t,keep){const el=$("#toast");el.textContent=t;el.
 const H=new URLSearchParams(location.hash.slice(1));
 const PUB=H.get("k")||"";
 const PNAME=(H.get("n")||"").slice(0,80);
+const U0=H.get("u")||"";
+const U=/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(U0)||(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&/^http:\/\/localhost:\d+\//.test(U0))?U0:"";
 $("#forwho").textContent=PNAME?"Untuk sesi dengan "+PNAME:"";
 
 /* ================= RENDER ================= */
@@ -214,7 +216,14 @@ ${SECTIONS.map((s,i)=>`<h3 style="font-size:24px;margin:20px 0 4px">${s.id}. ${s
 <div class="box"><p>Setelah Anda menekan <b>Kirim</b>, jawaban dikunci menjadi kode terenkripsi. Kirim kode itu ke psikolog Anda lewat WhatsApp atau email.</p></div>
 <div class="nav"><button class="btn" data-go="${SECTIONS.length}">Kembali</button><button class="btn pri" id="send"${PUB?"":" disabled"}>Kirim</button></div>
 ${PUB?"":'<p class="lead">Pengiriman dinonaktifkan karena link belum lengkap.</p>'}`}
-function vDone(){return`<h2>Satu langkah lagi</h2><p class="lead">Kirim kode di bawah ini ke ${PNAME?esc(PNAME):"psikolog Anda"}. Kode ini hanya bisa dibuka oleh psikolog Anda.</p>
+function vDone(){const who=PNAME?esc(PNAME):"psikolog Anda";
+ if(S.sent==="ok")return`<h2>Jawaban terkirim</h2><p class="lead">Terima kasih. Jawaban Anda sudah terkirim dalam bentuk terenkripsi ke ${who}, dan hanya bisa dibuka oleh ${who}.</p>
+<div class="box"><p><b>Langkah terakhir:</b> hapus jawaban dari perangkat ini, terutama jika perangkat dipakai bersama orang lain.</p><button class="btn" id="wipe">Hapus jawaban dari perangkat ini</button></div>
+<p class="lead">Jawaban tidak dibaca seketika. Jika Anda merasa tidak aman sebelum sesi, hubungi Healing119 di 119 ekstensi 8 (24 jam) atau darurat 119.</p>`;
+ return`<h2>${S.sent==="maybe"?"Hampir selesai":"Satu langkah lagi"}</h2>
+${S.sent==="maybe"?`<div class="box"><p>Jawaban kemungkinan sudah terkirim, tetapi pengiriman tidak bisa dipastikan. Untuk berjaga-jaga, kirim juga kode di bawah ini ke ${who}.</p></div>`:""}
+${S.sent==="fail"?`<div class="box alert"><p><b>Pengiriman otomatis gagal</b>, mungkin karena koneksi internet. Coba lagi, atau kirim kode di bawah ini secara manual.</p><button class="btn" id="resend" style="margin-top:6px">Coba kirim lagi</button></div>`:""}
+<p class="lead">Kirim kode di bawah ini ke ${who}. Kode ini hanya bisa dibuka oleh psikolog Anda.</p>
 <div class="nav" style="justify-content:flex-start;margin-top:0">${navigator.share&&!IN_CLAUDE?'<button class="btn pri" id="share">Bagikan (WhatsApp, email, dll.)</button>':""}<button class="btn${navigator.share&&!IN_CLAUDE?"":" pri"}" id="copy">Salin kode</button>${IN_CLAUDE?"":'<button class="btn" id="dl">Unduh sebagai file</button>'}</div><span class="ok" id="okcode"></span>
 <textarea class="code" id="code" readonly aria-label="Kode jawaban terenkripsi">${esc(S.code||"")}</textarea>
 <div class="box"><p><b>Sudah terkirim?</b> Hapus jawaban dari perangkat ini, terutama jika perangkat dipakai bersama orang lain.</p><button class="btn" id="wipe">Hapus jawaban dari perangkat ini</button></div>
@@ -238,6 +247,9 @@ async function encrypt(obj){const pub=await crypto.subtle.importKey("spki",unb64
 function payload(){const qs=SECTIONS.flatMap(s=>s.q);const answers={};qs.forEach(q=>{const t=ansText(S.a[q[0]]);if(t.trim())answers[q[0]]=t});
  return{app:"psikolens-klien",v:1,submitted:new Date().toISOString(),consent:{adult:S.adult,agree:S.agree},risk:riskLevel(),labels:Object.fromEntries(qs.map(q=>[q[0],q[1]])),answers}}
 
+async function postInbox(code){const body=JSON.stringify({code,risk:riskLevel()});
+ try{const r=await fetch(U,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body});const j=await r.json();return j&&j.ok?"ok":"fail"}
+ catch(e){try{await fetch(U,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body});return"maybe"}catch(e2){return"fail"}}}
 /* ================= EVENT ================= */
 document.addEventListener("input",e=>{const t=e.target;if(t.dataset.a){S.a[t.dataset.a]=t.value;save()}});
 document.addEventListener("change",e=>{const t=e.target;
@@ -249,7 +261,9 @@ document.addEventListener("click",async e=>{const b=e.target.closest("button");i
  if(b.dataset.go!=null){S.step=+b.dataset.go;save();render();return}
  if(b.dataset.scale){const k=b.dataset.scale;S.a[k]=b.dataset.v;save();document.querySelectorAll(`[data-scale="${k}"]`).forEach(x=>x.setAttribute("aria-pressed",String(x===b)));const sk=document.querySelector(`[data-skip="${k}"]`);if(sk)sk.checked=false;return}
  if(b.id==="start"){if(!(S.adult&&S.agree))return;S.step=1;save();render();return}
- if(b.id==="send"){if(!PUB)return;b.disabled=true;b.textContent="Mengunci jawaban…";try{S.code=await encrypt(payload());S.step=SECTIONS.length+2;save();render()}catch(err){b.disabled=false;b.textContent="Kirim";toast("Gagal mengunci jawaban. Periksa link dari psikolog Anda.")}return}
+ if(b.id==="send"){if(!PUB)return;b.disabled=true;b.textContent="Mengunci jawaban…";try{S.code=await encrypt(payload())}catch(err){b.disabled=false;b.textContent="Kirim";toast("Gagal mengunci jawaban. Periksa link dari psikolog Anda.");return}
+  S.sent="";if(U){b.textContent="Mengirim…";S.sent=await postInbox(S.code)}S.step=SECTIONS.length+2;save();render();return}
+ if(b.id==="resend"){b.disabled=true;b.textContent="Mengirim…";S.sent=await postInbox(S.code);save();render();return}
  if(b.id==="copy"){const ok=$("#okcode");try{await navigator.clipboard.writeText(S.code);ok.textContent="Kode tersalin. Tempel di WhatsApp atau email."}catch(err){const c=$("#code");c.focus();c.select();ok.textContent="Kode sudah diblok; tekan lama lalu Salin."}return}
  if(b.id==="share"){try{await navigator.share({title:"Jawaban PsikoLens Klien",text:S.code})}catch(err){}return}
  if(b.id==="dl"){const url=URL.createObjectURL(new Blob([S.code],{type:"text/plain"}));const a=document.createElement("a");a.href=url;a.download="jawaban-psikolens-klien.txt";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);return}
